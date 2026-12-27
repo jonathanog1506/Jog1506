@@ -209,3 +209,36 @@ export function nextPhenologyStage(current: PhenologyStage): PhenologyStage {
   ];
   return order[(order.indexOf(current) + 1) % order.length];
 }
+
+export async function fetchSpecimensFromSupabase(): Promise<OrchidSpecimen[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("orchid_specimens_view")
+    .select("*")
+    .order("specimen_code", { ascending: true });
+  if (error || !data) return null;
+  return data as OrchidSpecimen[];
+}
+
+export async function fetchLabBatchesFromSupabase(): Promise<LabBatch[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("lab_batches_view")
+    .select("*")
+    .order("batch_code", { ascending: false });
+  if (error || !data) return null;
+  return data as LabBatch[];
+}
+
+export async function updateSpecimenPhenologyInSupabase(
+  id: string,
+  phenology: PhenologyStage
+): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase
+    .from("orchid_specimens")
+    .update({ phenology })
+    .eq("id", id);
+  return !error;
+}
+

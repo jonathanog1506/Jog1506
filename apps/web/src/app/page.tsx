@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import DigitalTwin3D from "@/components/DigitalTwin3D";
 import {
+  fetchLabBatchesFromSupabase,
+  fetchSpecimensFromSupabase,
   isSupabaseConfigured,
   loadLocalLabBatches,
   loadLocalSpecimens,
@@ -31,6 +33,7 @@ import {
   saveLocalLabBatches,
   saveLocalSpecimens,
   supabase,
+  updateSpecimenPhenologyInSupabase,
 } from "@/lib/store";
 
 type Tab = "twin" | "insitu" | "lab" | "tour";
@@ -63,10 +66,28 @@ export default function OrquilabDashboard() {
 
     if (isSupabaseConfigured() && supabase) {
       setSyncStatus("supabase");
+      const refreshAll = async () => {
+        const [remoteSp, remoteLab] = await Promise.all([
+          fetchSpecimensFromSupabase(),
+          fetchLabBatchesFromSupabase(),
+        ]);
+        if (remoteSp && remoteSp.length > 0) {
+          setSpecimens(remoteSp);
+          setSelected((prev) => remoteSp.find((x) => x.id === prev?.id) ?? remoteSp[0]);
+        }
+        if (remoteLab && remoteLab.length > 0) {
+          setLabBatches(remoteLab);
+        }
+      };
+      refreshAll();
+
       const channel = supabase
         .channel("orquilab-realtime")
         .on("postgres_changes", { event: "*", schema: "public", table: "orchid_specimens" }, () => {
-          // Realtime sync hook ready when Supabase credentials are active
+          refreshAll();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "lab_batches" }, () => {
+          refreshAll();
         })
         .subscribe();
       return () => {
@@ -94,13 +115,19 @@ export default function OrquilabDashboard() {
   );
 
   const cyclePhenology = (id: string) => {
+    const target = specimens.find((s) => s.id === id);
+    if (!target) return;
+    const nextStage = nextPhenologyStage(target.phenology);
     const updated = specimens.map((s) =>
-      s.id === id ? { ...s, phenology: nextPhenologyStage(s.phenology) } : s
+      s.id === id ? { ...s, phenology: nextStage } : s
     );
     setSpecimens(updated);
     saveLocalSpecimens(updated);
     if (selected?.id === id) {
       setSelected(updated.find((x) => x.id === id) ?? null);
+    }
+    if (isSupabaseConfigured()) {
+      updateSpecimenPhenologyInSupabase(id, nextStage);
     }
   };
 
