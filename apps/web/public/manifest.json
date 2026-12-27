@@ -1,0 +1,9 @@
+{
+  "name": "ORQUÍLAB — Biotecnología Vegetal & Reserva",
+  "short_name": "ORQUÍLAB",
+  "description": "Plataforma de monitoreo in situ, laboratorio in vitro y gemelos digitales AR/VR para orquídeas nativas del Táchira.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06110c",
+  "theme_color": "#10b981"
+}

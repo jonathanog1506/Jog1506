@@ -1,0 +1,14 @@
+{
+  "name": "orquilab-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=@orquilab/web run dev",
+    "build:web": "npm --workspace=@orquilab/web run build",
+    "start:web": "npm --workspace=@orquilab/web run start",
+    "dev:mobile": "npm --workspace=@orquilab/mobile run start"
+  }
+}

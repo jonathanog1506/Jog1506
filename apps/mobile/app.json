@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "ORQUÍLAB Campo",
+    "slug": "orquilab-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "ORQUÍLAB usa tu GPS para georreferenciar orquídeas, forófitos y guiar la ruta AR en la reserva."
+        }
+      ]
+    ]
+  }
+}
